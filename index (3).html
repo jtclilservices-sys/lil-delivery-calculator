@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L.I.L Delivery & Couriers — Price Calculator</title>
+<style>
+:root{--blue:#102b66;--gold:#d6ad45;--ink:#172033;--muted:#5b6475;--line:#dce2ec}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f9;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+main{max-width:760px;margin:28px auto;padding:0 16px 32px}
+header{background:linear-gradient(135deg,#0b1e49,var(--blue));color:#fff;padding:26px 24px;border-radius:18px 18px 0 0;border-bottom:5px solid var(--gold)}
+header h1{margin:0 0 7px;font-size:27px}
+header p{margin:0;color:#e6ebf6;line-height:1.45}
+.panel{background:#fff;padding:22px 24px;border:1px solid var(--line);border-top:0}
+h2{font-size:19px;margin:0 0 14px;color:var(--blue)}
+.group{margin:0 0 22px}
+.option{display:flex;align-items:flex-start;gap:11px;padding:12px 10px;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.option input{margin-top:3px;accent-color:var(--blue);width:18px;height:18px}
+.option span{flex:1;line-height:1.35}
+.price{font-weight:700;white-space:nowrap}
+select,input[type=number]{width:100%;padding:12px;border:1px solid #bfc9d8;border-radius:9px;font-size:16px;background:#fff}
+label.field{display:block;font-weight:700;margin:12px 0 7px}
+small,.note{color:var(--muted);line-height:1.5}
+.totalbox{background:#f8f5eb;border:1px solid #e7d59e;border-radius:14px;padding:18px;margin-top:18px}
+.totalrow{display:flex;justify-content:space-between;gap:12px;padding:7px 0}
+.grand{border-top:1px solid #d9c78f;margin-top:8px;padding-top:14px;font-size:23px;font-weight:800;color:var(--blue)}
+button{border:0;background:var(--blue);color:#fff;font-size:16px;font-weight:700;padding:13px 18px;border-radius:10px;cursor:pointer;margin-top:12px}
+button:hover{background:#193d87}
+footer{background:#fff;border:1px solid var(--line);border-top:0;padding:0 24px 22px;border-radius:0 0 18px 18px}
+@media(max-width:520px){header h1{font-size:23px}.panel{padding:18px}.price{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>L.I.L Delivery &amp; Couriers</h1>
+<p>Moreno Valley, CA · Customer Service Estimate Calculator</p>
+</header>
+<section class="panel">
+<div class="group">
+<h2>1. Choose your services</h2>
+<p class="note">Select every service you need. Service fees are added together.</p>
+<label class="option"><input type="checkbox" class="service" value="grocery"><span><strong>Grocery Shopping</strong><br><small>Shopping fee depends on number of items; grocery purchases are extra.</small></span><span class="price" id="groceryPrice">$15–$40</span></label>
+<label class="option"><input type="checkbox" class="service" value="walmart"><span>Walmart / Target Online Pickup</span><span class="price">$15</span></label>
+<label class="option"><input type="checkbox" class="service" value="otherstore"><span>Other Store Online Pickup</span><span class="price">$15</span></label>
+<label class="option"><input type="checkbox" class="service" value="pharmacy"><span>Pharmacy Pickup</span><span class="price">$15</span></label>
+<label class="option"><input type="checkbox" class="service" value="drypickup"><span>Dry Cleaning Pickup</span><span class="price">$15</span></label>
+<label class="option"><input type="checkbox" class="service" value="drydrop"><span>Dry Cleaning Drop-Off</span><span class="price">$15</span></label>
+<label class="option"><input type="checkbox" class="service" value="dryreturn"><span>Dry Cleaning Pickup &amp; Return</span><span class="price">$20</span></label>
+<label class="option"><input type="checkbox" class="service" value="postal"><span>Postal / FedEx / UPS Drop-Off<br><small>Small to medium packages</small></span><span class="price">$15</span></label>
+</div>
+<div class="group" id="groceryGroup" hidden>
+<h2>2. Grocery item count</h2>
+<label class="field" for="items">How many grocery items?</label>
+<select id="items">
+<option value="15">1–10 items — $15</option>
+<option value="20">11–20 items — $20</option>
+<option value="25">21–30 items — $25</option>
+<option value="40">31+ items — $40</option>
+</select>
+</div>
+<div class="group">
+<h2>3. Additional stops</h2>
+<label class="field" for="stops">Number of additional stops after the first stop</label>
+<input id="stops" type="number" min="0" max="30" step="1" value="0">
+<p class="note">$5 for each additional stop. Enter 0 if your request has only one stop.</p>
+</div>
+<div class="totalbox" aria-live="polite">
+<h2>Your estimated service total</h2>
+<div id="breakdown"><p class="note">Select one or more services to see your estimate.</p></div>
+<div class="totalrow grand"><span>Estimated total</span><span id="total">$0.00</span></div>
+<p class="note">This estimate covers L.I.L service fees only. Grocery item costs and any unlisted charges are not included. L.I.L will confirm your final total before payment. Booking is not confirmed until L.I.L confirms the request and payment.</p>
+</div>
+<button type="button" id="reset">Clear selections</button>
+</section>
+<footer>
+<p class="note"><strong>L.I.L Delivery &amp; Couriers</strong><br>Service area: Moreno Valley, California<br>Questions? 760-905-6049 · Jtc.lilservices@gmail.com</p>
+</footer>
+</main>
+<script>
+const prices={walmart:15,otherstore:15,pharmacy:15,drypickup:15,drydrop:15,dryreturn:20,postal:15};
+const names={grocery:'Grocery Shopping',walmart:'Walmart / Target Online Pickup',otherstore:'Other Store Online Pickup',pharmacy:'Pharmacy Pickup',drypickup:'Dry Cleaning Pickup',drydrop:'Dry Cleaning Drop-Off',dryreturn:'Dry Cleaning Pickup & Return',postal:'Postal / FedEx / UPS Drop-Off'};
+const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const boxes=[...document.querySelectorAll('.service')], groceryGroup=document.getElementById('groceryGroup'), items=document.getElementById('items'), stops=document.getElementById('stops');
+function calculate(){
+ const selected=boxes.filter(b=>b.checked).map(b=>b.value);
+ groceryGroup.hidden=!selected.includes('grocery');
+ let lines=[],subtotal=0;
+ selected.forEach(k=>{let p=k==='grocery'?Number(items.value):prices[k];subtotal+=p;lines.push(`<div class="totalrow"><span>${names[k]}</span><strong>${money(p)}</strong></div>`)});
+ let extra=Math.max(0,Math.min(30,parseInt(stops.value||'0',10)))*5;
+ if(extra){subtotal+=extra;lines.push(`<div class="totalrow"><span>Additional stops</span><strong>${money(extra)}</strong></div>`)}
+ document.getElementById('breakdown').innerHTML=lines.length?lines.join(''):'<p class="note">Select one or more services to see your estimate.</p>';
+ document.getElementById('total').textContent=money(subtotal);
+}
+boxes.forEach(b=>b.addEventListener('change',calculate));items.addEventListener('change',calculate);stops.addEventListener('input',calculate);
+document.getElementById('reset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);items.value='15';stops.value='0';calculate()});
+calculate();
+</script>
+</body>
+</html>
